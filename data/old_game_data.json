@@ -1,0 +1,152 @@
+{
+  "rooms": {
+    "Bargain Books": {
+      "description": "You have entered Bargain Books.\nThis is your typical chain book store that drove all the little bookstores out of business.",
+      "exits": {
+        "Northeast": "Jade's Clips",
+        "Southeast": "Cool Kid Clothes",
+        "Hallway": "Hallway"
+      }
+    },
+    "Jade's Clips": {
+      "description": "You are in Jade's Clips.\nThe first time you saw it, you thought it was independent and you might meet Jade.",
+      "exits": {
+        "Southwest": "Bargain Books",
+        "East": "Pretzel Stand",
+        "South": "Cool Kid Clothes",
+        "Hallway": "Hallway"
+      }
+    },
+    "Pretzel Stand": {
+      "description": "You are at the Pretzel Stand.\nThis is your base of operations and, for better or worse, you get free pretzels.",
+      "exits": {
+        "West": "Jade's Clips",
+        "East": "Gaming Stop",
+        "South": "Candy Stand",
+        "Hallway": "Hallway"
+      }
+    },
+    "Gaming Stop": {
+      "description": "You are in the Gaming Stop.\nIt was much more crowded here before people started buying and downloading their games off the internet.",
+      "exits": {
+        "West": "Pretzel Stand",
+        "Southeast": "Central Atrium",
+        "South": "Anime Heaven",
+        "Hallway": "Hallway"
+      }
+    },
+    "Central Atrium": {
+      "description": "You are in the Central Atrium.\nThis is the central point of the mall, but unfortunately the end of your road right now.",
+      "exits": {
+        "Northwest": "Gaming Stop",
+        "Southwest": "Anime Heaven",
+        "Hallway": "Hallway"
+      }
+    },
+    "Anime Heaven": {
+      "description": "You are in Anime Heaven.\nThey sell dolls for your home and swords for your ops.",
+      "exits": {
+        "Northeast": "Central Atrium",
+        "North": "Gaming Stop",
+        "West": "Candy Stand",
+        "Hallway": "Hallway"
+      }
+    },
+    "Candy Stand": {
+      "description": "You are in the Candy Stand.\nHope you came prepared!",
+      "exits": {
+        "East": "Anime Heaven",
+        "North": "Pretzel Stand",
+        "West": "Cool Kid Clothes",
+        "Hallway": "Hallway"
+      }
+    },
+    "Cool Kid Clothes": {
+      "description": "You are at Cool Kid Clothes.\nThey sell shirts with skulls on them, skateboards, and chokers.",
+      "exits": {
+        "East": "Candy Stand",
+        "North": "Jade's Clips",
+        "Northwest": "Bargain Books",
+        "Hallway": "Hallway"
+      }
+    },
+    "Hallway": {
+      "description": "You are in the Hallway.\nYou see old people walking here, getting their exercise.",
+      "exits": {
+        "Bargain Books": "Bargain Books",
+        "Jade's Clips": "Jade's Clips",
+        "Pretzel Stand": "Pretzel Stand",
+        "Gaming Stop": "Gaming Stop",
+        "Central Atrium": "Central Atrium",
+        "Anime Heaven": "Anime Heaven",
+        "Candy Stand": "Candy Stand",
+        "Cool Kid Clothes": "Cool Kid Clothes"
+      }
+    }
+  },
+  "items": {
+    "ukulele": {
+      "room": "Bargain Books",
+      "item_type": "artifact",
+      "is_artifact": true,
+      "is_equippable": false,
+      "slot_type": null,
+      "attack_bonus": 0,
+      "defense_bonus": 0
+    },
+    "mousse": {
+      "room": "Jade's Clips",
+      "item_type": "artifact",
+      "is_artifact": true,
+      "is_equippable": false,
+      "slot_type": null,
+      "attack_bonus": 0,
+      "defense_bonus": 0
+    },
+    "handheld console": {
+      "room": "Gaming Stop",
+      "item_type": "artifact",
+      "is_artifact": true,
+      "is_equippable": false,
+      "slot_type": null,
+      "attack_bonus": 0,
+      "defense_bonus": 0
+    },
+    "penny": {
+      "room": "Central Atrium",
+      "item_type": "artifact",
+      "is_artifact": true,
+      "is_equippable": false,
+      "slot_type": null,
+      "attack_bonus": 0,
+      "defense_bonus": 0
+    },
+    "sword": {
+      "room": "Anime Heaven",
+      "item_type": "weapon",
+      "is_artifact": true,
+      "is_equippable": true,
+      "slot_type": "hands",
+      "attack_bonus": 10,
+      "defense_bonus": 0
+    },
+    "hoodie": {
+      "room": "Cool Kid Clothes",
+      "item_type": "armor",
+      "is_artifact": true,
+      "is_equippable": true,
+      "slot_type": "body",
+      "attack_bonus": 0,
+      "defense_bonus": 5
+    },
+    "hat": {
+      "room": "Hallway",
+      "item_type": "armor",
+      "is_artifact": true,
+      "is_equippable": true,
+      "slot_type": "head",
+      "attack_bonus": 0,
+      "defense_bonus": 2
+    }
+}
+}

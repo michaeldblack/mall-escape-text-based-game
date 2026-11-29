@@ -1,0 +1,171 @@
+{
+  "item_templates": [
+    {
+      "name": "Energy Drink",
+      "description": "A fizzy can of synthetic caffeine. Restores minor stamina.",
+      "item_type": "potion",
+      "is_equippable": false,
+      "attack_bonus": 0,
+      "defense_bonus": 0
+    },
+    {
+      "name": "Security Cap",
+      "description": "A navy blue cap with a silver mall security badge.",
+      "item_type": "armor",
+      "is_equippable": true,
+      "slot_type": "head",
+      "attack_bonus": 0,
+      "defense_bonus": 2
+    },
+    {
+      "name": "Hoodie of Stealth",
+      "description": "A faded black hoodie with frayed drawstrings.",
+      "item_type": "armor",
+      "is_equippable": true,
+      "slot_type": "body",
+      "attack_bonus": 0,
+      "defense_bonus": 4
+    },
+    {
+      "name": "Steel-Toe Boots",
+      "description": "Heavy work boots that pack a punch when kicking.",
+      "item_type": "armor",
+      "is_equippable": true,
+      "slot_type": "feet",
+      "attack_bonus": 1,
+      "defense_bonus": 3
+    },
+    {
+      "name": "Silver Chain Necklace",
+      "description": "A polished silver chain that hums with subtle arcane energy.",
+      "item_type": "artifact",
+      "is_equippable": true,
+      "slot_type": "necklace",
+      "attack_bonus": 2,
+      "defense_bonus": 1
+    },
+    {
+      "name": "Ruby Signet Ring",
+      "description": "An ornate ring inset with a glowing red synthetic gemstone.",
+      "item_type": "artifact",
+      "is_equippable": true,
+      "slot_type": "ring",
+      "attack_bonus": 3,
+      "defense_bonus": 0
+    },
+    {
+      "name": "Security Baton",
+      "description": "A heavy metal baton used by mall security.",
+      "item_type": "weapon",
+      "is_equippable": true,
+      "slot_type": "weapon",
+      "attack_bonus": 5,
+      "defense_bonus": 1
+    },
+    {
+      "name": "Skateboard",
+      "description": "A well-scratched deck with urethane wheels.",
+      "item_type": "weapon",
+      "is_equippable": true,
+      "slot_type": "weapon",
+      "attack_bonus": 7,
+      "defense_bonus": 0
+    },
+    {
+      "name": "Laser Pointer",
+      "description": "Emits a bright red beam capable of blinding optical sensors.",
+      "item_type": "weapon",
+      "is_equippable": true,
+      "slot_type": "weapon",
+      "attack_bonus": 4,
+      "defense_bonus": 0
+    },
+    {
+      "name": "Anime Katana Replica",
+      "description": "Stainless steel display blade from Anime Heaven. Surprisingly sharp.",
+      "item_type": "weapon",
+      "is_equippable": true,
+      "slot_type": "weapon",
+      "attack_bonus": 9,
+      "defense_bonus": 0
+    }
+  ],
+  "mobs": [
+    {
+      "name": "Mall Cop",
+      "description": "A tired security guard patrolling the corridors.",
+      "room": "Central Atrium",
+      "strength": 8,
+      "endurance": 8,
+      "intelligence": 4,
+      "constitution": 10,
+      "experience_reward": 50,
+      "inventory": [
+        { "name": "Security Cap", "is_equipped": true },
+        { "name": "Security Baton", "is_equipped": true },
+        { "name": "Energy Drink", "is_equipped": false }
+      ]
+    },
+    {
+      "name": "Feral Teenager",
+      "description": "A reckless youth riding a skateboard where they shouldn't.",
+      "room": "Food Court",
+      "strength": 6,
+      "endurance": 5,
+      "intelligence": 6,
+      "constitution": 6,
+      "experience_reward": 35,
+      "inventory": [
+        { "name": "Skateboard", "is_equipped": true },
+        { "name": "Steel-Toe Boots", "is_equipped": true }
+      ]
+    },
+    {
+      "name": "Shoplifter",
+      "description": "A shadowy figure lurking near the storefronts.",
+      "room": "Bargain Books",
+      "strength": 9,
+      "endurance": 6,
+      "intelligence": 8,
+      "constitution": 7,
+      "experience_reward": 60,
+      "inventory": [
+        { "name": "Hoodie of Stealth", "is_equipped": true },
+        { "name": "Laser Pointer", "is_equipped": true }
+      ]
+    },
+    {
+      "name": "Otaku Duelist",
+      "description": "A passionate collector defending their turf with theatrical flair.",
+      "room": "Anime Heaven",
+      "strength": 10,
+      "endurance": 6,
+      "intelligence": 7,
+      "constitution": 8,
+      "experience_reward": 75,
+      "inventory": [
+        { "name": "Anime Katana Replica", "is_equipped": true },
+        { "name": "Silver Chain Necklace", "is_equipped": true }
+      ]
+    },
+    {
+      "name": "Escaped Kiosk Mascot",
+      "description": "An oversized, foam-headed animal costume moving with unnatural hostility.",
+      "room": "Central Atrium",
+      "strength": 12,
+      "endurance": 10,
+      "intelligence": 3,
+      "constitution": 14,
+      "experience_reward": 100,
+      "inventory": [
+        { "name": "Steel-Toe Boots", "is_equipped": true },
+        { "name": "Ruby Signet Ring", "is_equipped": true }
+      ]
+    }
+  ],
+    "spells": {
+        "spark": {"spell_type": "damage", "mp_cost": 5,  "base_power": 8,  "level_required": 1},
+        "heal":  {"spell_type": "heal",   "mp_cost": 6,  "base_power": 12, "level_required": 2},
+        "blast": {"spell_type": "damage", "mp_cost": 12, "base_power": 20, "level_required": 4}
+    }
+}

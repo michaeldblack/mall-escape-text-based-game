@@ -1,12 +1,49 @@
 {
   "item_templates": [
-    {
+{
       "name": "Energy Drink",
       "description": "A fizzy can of synthetic caffeine. Restores minor stamina.",
       "item_type": "potion",
       "is_equippable": false,
       "attack_bonus": 0,
-      "defense_bonus": 0
+      "defense_bonus": 0,
+      "heal_amount": 15
+    },
+    {
+      "name": "Standard Potion",
+      "description": "A basic red restorative tonic.",
+      "item_type": "potion",
+      "is_equippable": false,
+      "attack_bonus": 0,
+      "defense_bonus": 0,
+      "heal_amount": 25
+    },
+    {
+      "name": "Superior Potion",
+      "description": "A concentrated elixir that mends moderate wounds.",
+      "item_type": "potion",
+      "is_equippable": false,
+      "attack_bonus": 0,
+      "defense_bonus": 0,
+      "heal_amount": 50
+    },
+    {
+      "name": "Legendary Potion",
+      "description": "A radiant brew that restores major vitality.",
+      "item_type": "potion",
+      "is_equippable": false,
+      "attack_bonus": 0,
+      "defense_bonus": 0,
+      "heal_amount": 100
+    },
+    {
+      "name": "Celestial Potion",
+      "description": "A shimmering starlight draught that restores massive health.",
+      "item_type": "potion",
+      "is_equippable": false,
+      "attack_bonus": 0,
+      "defense_bonus": 0,
+      "heal_amount": 250
     },
     {
       "name": "Security Cap",

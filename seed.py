@@ -121,7 +121,8 @@ def load_expansion_data(json_path="data/rpg_expansion_data.json", template_map=N
                 is_equippable=item_data.get("is_equippable", False),
                 slot_type=item_data.get("slot_type"),
                 attack_bonus=item_data.get("attack_bonus", 0),
-                defense_bonus=item_data.get("defense_bonus", 0)
+                defense_bonus=item_data.get("defense_bonus", 0),
+                heal_amount=item_data.get("heal_amount", 0)
             )
             db.session.add(template)
             db.session.flush()

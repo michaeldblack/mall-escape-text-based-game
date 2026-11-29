@@ -102,6 +102,7 @@ class ItemTemplate(db.Model):
     slot_type = db.Column(db.String(50), nullable=True) # head, body, hands, feet, necklace, ring, weapon, etc
     attack_bonus = db.Column(db.Integer, default=0)
     defense_bonus = db.Column(db.Integer, default=0)
+    heal_amount = db.Column(db.Integer, default=0)
 
 
 class Item(db.Model):

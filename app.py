@@ -75,7 +75,8 @@ def item_to_dict(item, is_equipped=None):
         'is_artifact': item.template.is_artifact,
         'is_equipped': item.is_equipped if is_equipped is None else is_equipped,
         'attack_bonus': item.template.attack_bonus,
-        'defense_bonus': item.template.defense_bonus
+        'defense_bonus': item.template.defense_bonus,
+        'heal_amount': item.template.heal_amount or 0
     }
 
 # Stats copied between the Player row and the session, in both directions
@@ -454,6 +455,68 @@ def unequip_item():
     session.modified = True
     return jsonify({'status': 'success', 'message': f"You unequipped the {item['name']}."})
 
+def format_inventory(inventory):
+    """Splits the session inventory into general items (with (E) if equipped) and artifacts."""
+    items = []
+    artifacts = []
+
+    for item in inventory.values():
+        label = f"{item['name']} (E)" if item.get('is_equipped') else item['name']
+        if item.get('is_artifact'):
+            artifacts.append(label)
+        else:
+            items.append(label)
+
+    return {'items': items, 'artifacts': artifacts, 'artifact_count': len(artifacts)}
+
+
+@app.route('/game/inventory', methods=['GET'])
+def view_inventory():
+    """Returns the player's formatted inventory and artifact count from the session."""
+    if 'player_id' not in session:
+        return jsonify({'status': 'error', 'message': 'Not logged in'}), 401
+
+    formatted = format_inventory(session.get('inventory', {}))
+    return jsonify({
+        'status': 'success',
+        'items': formatted['items'],
+        'artifacts': formatted['artifacts'],
+        'artifact_count': formatted['artifact_count']
+    })
+
+@app.route('/game/stats', methods=['GET'])
+def view_stats():
+    """Returns the player's current stats, combat totals, and XP progress from the session."""
+    if 'player_id' not in session:
+        return jsonify({'status': 'error', 'message': 'Not logged in'}), 401
+
+    level = session.get('level', 1)
+    return jsonify({
+        'status': 'success',
+        'level': level,
+        'experience': session.get('experience', 0),
+        'xp_to_next_level': xp_to_next_level(level),
+        'stat_points': session.get('stat_points', 0),
+        'hp': session.get('hp', 0),
+        'max_hp': session.get('max_hp', 0),
+        'mp': session.get('mp', 0),
+        'max_mp': session.get('max_mp', 0),
+        'attack': player_attack(),
+        'defense': player_defense(),
+        'strength': session.get('strength', 5),
+        'endurance': session.get('endurance', 5),
+        'intelligence': session.get('intelligence', 5),
+        'constitution': session.get('constitution', 5),
+        'luck': session.get('luck', 5)
+    })
+
+def apply_healing_potion(item):
+    """Restores HP from the potion's template heal_amount and returns the amount healed."""
+    heal_amount = item.get('heal_amount') or 0
+    session['hp'] = min(session['max_hp'], session['hp'] + heal_amount)
+    return heal_amount
+
+
 @app.route('/game/item/use', methods=['POST'])
 def use_consumable():
     """Drinks a potion using only the session; the item is deleted from the database at the next save."""
@@ -468,8 +531,7 @@ def use_consumable():
     if item['item_type'] != 'potion':
         return jsonify({'status': 'error', 'message': f"You cannot drink or consume a {item['name']}."}), 400
 
-    heal_amount = 25
-    session['hp'] = min(session['max_hp'], session['hp'] + heal_amount)
+    healed = apply_healing_potion(item)
 
     session['inventory'].pop(item_id)
     session.setdefault('consumed_items', []).append(item_id)
@@ -477,7 +539,7 @@ def use_consumable():
 
     return jsonify({
         'status': 'success',
-        'message': f"You consumed the {item['name']} and restored {heal_amount} HP! Current HP: {session['hp']}/{session['max_hp']}"
+        'message': f"You consumed the {item['name']} and restored {healed} HP! Current HP: {session['hp']}/{session['max_hp']}"
     })
 
 @app.route('/game/combat/loot', methods=['POST'])

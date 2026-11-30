@@ -4,11 +4,13 @@ db = SQLAlchemy()
 
 class User(db.Model):
     __tablename__ = 'users'
-    
+
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
+    email = db.Column(db.String(120), unique=False, nullable=True)
     password_hash = db.Column(db.String(255), nullable=False)
-    
+    is_confirmed = db.Column(db.Boolean, nullable=False, default=True)
+
     # Relationship to player character(s)
     players = db.relationship('Player', backref='user', cascade="all, delete-orphan")
 
@@ -32,6 +34,7 @@ class Player(db.Model):
     experience = db.Column(db.Integer, default=0)
     stat_points = db.Column(db.Integer, default=0)
     luck = db.Column(db.Integer, default=5)
+    known_spells = db.Column(db.JSON, default=list)
     
     current_room = db.relationship('Room', foreign_keys=[current_room_id])
     
@@ -57,6 +60,8 @@ class Player(db.Model):
             self.stat_points = 0
         if self.luck is None: 
             self.luck = 5
+        if self.known_spells is None:
+            self.known_spells = []  
 
     @property
     def max_hp(self):
@@ -103,6 +108,7 @@ class ItemTemplate(db.Model):
     attack_bonus = db.Column(db.Integer, default=0)
     defense_bonus = db.Column(db.Integer, default=0)
     heal_amount = db.Column(db.Integer, default=0)
+    spell_name = db.Column(db.String(100), nullable=True)  # For spellbooks: lowercase name of spell taught
 
 
 class Item(db.Model):

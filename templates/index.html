@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mall Escape — Web Terminal</title>
+    <style>
+        :root {
+            --bg: #0f1117;
+            --panel: #171a23;
+            --border: #2a2f3d;
+            --text: #e6e9ef;
+            --muted: #9aa3b2;
+            --accent: #38bdf8;
+            --success: #4ade80;
+            --danger: #f87171;
+            --warn: #facc15;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Consolas", "Courier New", monospace;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            padding: 12px 20px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 { margin: 0; font-size: 1.15rem; color: var(--accent); }
+        #auth-box {
+            max-width: 420px;
+            margin: 60px auto;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+        }
+        #auth-box h2 { margin-top: 0; color: var(--accent); }
+        .field { margin-bottom: 14px; }
+        .field label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.9rem; }
+        .field input[type="text"], .field input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text);
+            font-family: inherit;
+        }
+        .btn-row { display: flex; gap: 10px; margin-top: 16px; }
+        button {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: #232836;
+            color: var(--text);
+            font-family: inherit;
+            cursor: pointer;
+        }
+        button:hover { border-color: var(--accent); color: var(--accent); }
+        button.primary { background: var(--accent); color: #091018; font-weight: bold; border-color: var(--accent); }
+        #auth-msg { margin-top: 12px; color: var(--danger); font-size: 0.9rem; }
+
+        #game-layout {
+            display: none;
+            flex: 1;
+            grid-template-columns: 1fr 320px;
+            gap: 14px;
+            padding: 14px;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .terminal-col {
+            display: flex;
+            flex-direction: column;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            height: calc(100vh - 82px);
+        }
+        #log {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+        .log-line { margin-bottom: 8px; white-space: pre-wrap; }
+        .log-cmd { color: var(--accent); }
+        .log-err { color: var(--danger); }
+        .log-ok { color: var(--success); }
+        .log-room { color: var(--warn); font-weight: bold; }
+        #cmd-form {
+            display: flex;
+            border-top: 1px solid var(--border);
+            background: var(--bg);
+        }
+        #cmd-input {
+            flex: 1;
+            padding: 14px;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+        }
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 0.88rem;
+        }
+        .card h3 { margin: 0 0 8px 0; font-size: 0.95rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+        ul.clean { list-style: none; padding: 0; margin: 0; }
+        ul.clean li { padding: 3px 0; border-bottom: 1px dashed #232836; }
+        @media (max-width: 860px) {
+            #game-layout { grid-template-columns: 1fr; }
+            .terminal-col { height: 60vh; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>MALL ESCAPE // TERMINAL</h1>
+    <div id="header-actions" style="display:none;">
+        <button onclick="runCommand('save')">Save</button>
+        <button onclick="runCommand('logout')">Logout</button>
+    </div>
+</header>
+
+<div id="auth-box">
+    <h2>Enter the Mall</h2>
+    <div class="field">
+        <label for="username">Username</label>
+        <input id="username" type="text" placeholder="solo_hero" autocomplete="username">
+    </div>
+    <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="hero@example.com" autocomplete="email" style="width:100%;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:inherit;">
+    </div>
+    <div class="field">
+        <label for="password">Password</label>
+        <div style="display:flex; gap:6px;">
+            <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" style="flex:1;">
+            <button type="button" id="toggle-pw" onclick="togglePassword()" aria-label="Show password">Show</button>
+        </div>
+    </div>
+    <div class="field">
+        <label for="confirm-password">Confirm Password <span style="color:var(--muted);font-size:0.8rem;">(required for new accounts)</span></label>
+        <input id="confirm-password" type="password" placeholder="••••••••" autocomplete="new-password">
+    </div>
+    <div class="field">
+        <label><input id="solo-mode" type="checkbox" checked> Solo Instance (Private World)</label>
+    </div>
+    <div class="btn-row">
+        <button class="primary" onclick="auth('login')">Login</button>
+        <button onclick="auth('register')">Register</button>
+        <button id="resend-btn" type="button" onclick="resendConfirmation()" style="display:none;">Resend Link</button>
+    </div>
+    <div id="auth-msg"></div>
+</div>
+
+<div id="game-layout">
+    <div class="terminal-col">
+        <div id="log"></div>
+        <form id="cmd-form" onsubmit="handleSubmit(event)">
+            <input id="cmd-input" type="text" placeholder="Type a command (e.g., n, look, get all, attack, cast heal, help)..." autocomplete="off">
+            <button type="submit">Send</button>
+        </form>
+    </div>
+    <div class="sidebar">
+        <div class="card">
+            <h3>Status</h3>
+            <div id="stats-panel" class="stat-grid">Loading...</div>
+        </div>
+        <div class="card">
+            <h3>Spells</h3>
+            <div id="spells-panel">Loading...</div>
+        </div>
+        <div class="card">
+            <h3>Room & Entities</h3>
+            <div id="room-panel">Loading...</div>
+        </div>
+        <div class="card">
+            <h3>Inventory</h3>
+            <div id="inv-panel">Loading...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const CARDINAL_DIRS = new Set([
+    'n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw',
+    'north', 'south', 'east', 'west', 'northeast', 'northwest', 'southeast', 'southwest'
+]);
+
+let state = {
+    csrfToken: "{{ csrf_token }}",
+    room: null,
+    equipped: [],
+    carried: [],
+    stats: null
+};
+
+async function refreshCsrfToken() {
+    const res = await fetch('/game/csrf');
+    if (res.ok) {
+        const data = await res.json();
+        if (data.csrf_token) state.csrfToken = data.csrf_token;
+    }
+}
+
+function appendLog(text, cls = '') {
+    const log = document.getElementById('log');
+    const div = document.createElement('div');
+    div.className = 'log-line ' + cls;
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+}
+
+async function api(url, method = 'GET', body = null) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (method !== 'GET' && state.csrfToken) {
+        headers['X-CSRF-Token'] = state.csrfToken;
+    }
+    const opts = { method, headers };
+    if (body !== null) opts.body = JSON.stringify(body);
+    const res = await fetch(url, opts);
+    const text = await res.text();
+    let data;
+    try {
+        data = JSON.parse(text);
+    } catch {
+        data = { status: 'error', message: `Server error (${res.status}) on ${url}` };
+    }
+    return { ok: res.ok, status: res.status, data };
+}
+
+function togglePassword() {
+    const pw = document.getElementById('password');
+    const confirmPw = document.getElementById('confirm-password');
+    const btn = document.getElementById('toggle-pw');
+    const hidden = pw.type === 'password';
+    const nextType = hidden ? 'text' : 'password';
+    pw.type = nextType;
+    if (confirmPw) confirmPw.type = nextType;
+    btn.textContent = hidden ? 'Hide' : 'Show';
+    btn.setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
+}
+
+async function auth(mode) {
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirm_password = document.getElementById('confirm-password').value;
+    const is_single_player = document.getElementById('solo-mode').checked;
+    const msgEl = document.getElementById('auth-msg');
+    const resendBtn = document.getElementById('resend-btn');
+    const authButtons = document.querySelectorAll('#auth-box .btn-row button');
+
+    msgEl.style.color = 'var(--muted)';
+    msgEl.textContent = mode === 'register' ? 'Creating account...' : 'Logging in...';
+    resendBtn.style.display = 'none';
+    authButtons.forEach(btn => btn.disabled = true);
+
+    try {
+        const endpoint = mode === 'register' ? '/game/register' : '/game/login';
+        const payload = mode === 'register'
+            ? { username, email, password, confirm_password, is_single_player }
+            : { username, password, is_single_player };
+
+        const { ok, data } = await api(endpoint, 'POST', payload);
+        if (!ok) {
+            msgEl.style.color = 'var(--danger)';
+            msgEl.textContent = data.message || 'Authentication failed.';
+            if (data.needs_confirmation) {
+                resendBtn.style.display = 'inline-block';
+            }
+            return;
+        }
+
+        if (data.requires_confirmation) {
+            msgEl.style.color = 'var(--success)';
+            msgEl.textContent = data.message;
+            if (data.confirm_url) {
+                const link = document.createElement('a');
+                link.href = data.confirm_url;
+                link.target = '_blank';
+                link.style.color = 'var(--accent)';
+                link.style.display = 'block';
+                link.style.marginTop = '8px';
+                link.textContent = 'Click here to confirm your email now (1-hour link)';
+                msgEl.appendChild(link);
+            }
+            resendBtn.style.display = 'inline-block';
+            return;
+        }
+
+        await refreshCsrfToken();
+        document.getElementById('auth-box').style.display = 'none';
+        document.getElementById('header-actions').style.display = 'flex';
+        document.getElementById('header-actions').style.gap = '8px';
+        document.getElementById('game-layout').style.display = 'grid';
+        document.getElementById('cmd-input').focus();
+
+        appendLog(data.message, 'log-ok');
+        appendLog("Type 'help' for commands. Use cardinal directions directly (e.g., n, s, e, w, sw).", 'log-line');
+        await refreshAll();
+        printRoomToLog(state.room);
+    } finally {
+        authButtons.forEach(btn => btn.disabled = false);
+    }
+}
+
+async function resendConfirmation() {
+    const username = document.getElementById('username').value.trim();
+    const msgEl = document.getElementById('auth-msg');
+    const { ok, data } = await api('/game/resend-confirmation', 'POST', { username });
+    msgEl.style.color = ok ? 'var(--success)' : 'var(--danger)';
+    msgEl.textContent = data.message;
+    if (ok && data.confirm_url) {
+        const link = document.createElement('a');
+        link.href = data.confirm_url;
+        link.target = '_blank';
+        link.style.color = 'var(--accent)';
+        link.style.display = 'block';
+        link.style.marginTop = '8px';
+        link.textContent = 'Click here to confirm your email now (1-hour link)';
+        msgEl.appendChild(link);
+    }
+}
+
+function renderSpells(spells) {
+    const el = document.getElementById('spells-panel');
+    if (!spells || !spells.length) {
+        el.innerHTML = '<div style="color:var(--muted);">No spells known</div>';
+        return;
+    }
+    const items = spells.map(sp =>
+        `<li><strong>${sp.name}</strong> (${sp.effect}, ${sp.mp_cost} MP, pwr ${sp.power})</li>`
+    ).join('');
+    el.innerHTML = `<ul class="clean">${items}</ul>`;
+}
+
+async function refreshAll() {
+    const [lookRes, statsRes, invRes] = await Promise.all([
+        api('/game/room/look'),
+        api('/game/stats'),
+        api('/game/inventory')
+    ]);
+
+    if (lookRes.ok) {
+        state.room = lookRes.data.room;
+        renderRoom(state.room);
+    } else {
+        appendLog(lookRes.data.message || 'Failed to load room.', 'log-err');
+    }
+    if (statsRes.ok) {
+        state.stats = statsRes.data;
+        renderStats(state.stats);
+        renderSpells(statsRes.data.spells || []);
+    } else {
+        appendLog(statsRes.data.message || 'Failed to load stats.', 'log-err');
+    }
+    if (invRes.ok) {
+        state.equipped = invRes.data.equipped || [];
+        state.carried = invRes.data.carried || [];
+        renderInventory(invRes.data);
+    } else {
+        appendLog(invRes.data.message || 'Failed to load inventory.', 'log-err');
+    }
+}
+
+function renderRoom(room) {
+    if (!room) return;
+    const exits = room.exits.length ? room.exits.join(', ') : 'None';
+    const items = room.items.length ? room.items.map(i => i.name).join(', ') : 'None';
+    const mobs = room.mobs.length ? room.mobs.map(m => `${m.name} (${m.hp}/${m.max_hp} HP)`).join(', ') : 'None';
+    document.getElementById('room-panel').innerHTML = `
+        <div><strong>${room.name}</strong></div>
+        <div style="color:var(--muted);margin:4px 0;">Exits: ${exits}</div>
+        <div>Items: ${items}</div>
+        <div>Mobs: ${mobs}</div>
+    `;
+}
+
+function renderStats(s) {
+    document.getElementById('stats-panel').innerHTML = `
+        <div>HP: ${s.hp}/${s.max_hp}</div>
+        <div>MP: ${s.mp}/${s.max_mp}</div>
+        <div>Level: ${s.level}</div>
+        <div>XP: ${s.experience}</div>
+        <div>STR: ${s.strength}</div>
+        <div>END: ${s.endurance}</div>
+        <div>INT: ${s.intelligence}</div>
+        <div>CON: ${s.constitution}</div>
+        <div>LUCK: ${s.luck}</div>
+        <div>Points: ${s.stat_points}</div>
+    `;
+}
+
+function renderInventory(inv) {
+    const eq = (inv.equipped || []).map(i => `<li>[E] ${i.name} (${i.slot_type})</li>`).join('');
+    const ca = (inv.carried || []).map(i => `<li>${i.name}</li>`).join('');
+    document.getElementById('inv-panel').innerHTML = `
+        <div style="color:var(--muted);margin-bottom:4px;">Artifacts: ${inv.artifact_count || 0}/7 | +${inv.attack_bonus} ATK / +${inv.defense_bonus} DEF</div>
+        <ul class="clean">${eq}${ca || '<li>Empty</li>'}</ul>
+    `;
+}
+
+function printRoomToLog(room) {
+    if (!room) return;
+    appendLog(`\n== ${room.name} ==`, 'log-room');
+    appendLog(room.description);
+    appendLog(`Exits: ${room.exits.length ? room.exits.join(', ') : 'None'}`);
+    if (room.items.length) appendLog(`On the floor: ${room.items.map(i => i.name).join(', ')}`, 'log-ok');
+    if (room.mobs.length) appendLog(`Hostiles here: ${room.mobs.map(m => `${m.name} (${m.hp}/${m.max_hp} HP)`).join(', ')}`, 'log-err');
+}
+
+function findByName(list, query) {
+    const q = query.toLowerCase().trim();
+    return list.find(x => x.name.toLowerCase() === q) || list.find(x => x.name.toLowerCase().includes(q));
+}
+
+const commandHistory = [];
+let historyIndex = -1;
+
+const cmdInputEl = document.getElementById('cmd-input');
+cmdInputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp') {
+        if (!commandHistory.length) return;
+        e.preventDefault();
+        if (historyIndex === -1) {
+            historyIndex = commandHistory.length - 1;
+        } else if (historyIndex > 0) {
+            historyIndex -= 1;
+        }
+        cmdInputEl.value = commandHistory[historyIndex];
+    } else if (e.key === 'ArrowDown') {
+        if (!commandHistory.length || historyIndex === -1) return;
+        e.preventDefault();
+        if (historyIndex < commandHistory.length - 1) {
+            historyIndex += 1;
+            cmdInputEl.value = commandHistory[historyIndex];
+        } else {
+            historyIndex = -1;
+            cmdInputEl.value = '';
+        }
+    }
+});
+
+async function handleSubmit(e) {
+    e.preventDefault();
+    const raw = cmdInputEl.value.trim();
+    if (!raw) return;
+    commandHistory.push(raw);
+    historyIndex = -1;
+    cmdInputEl.value = '';
+
+    const commands = raw.split(';').map(s => s.trim()).filter(Boolean);
+    for (const cmd of commands) {
+        await runCommand(cmd);
+    }
+}
+
+async function runCommand(raw) {
+    appendLog(`> ${raw}`, 'log-cmd');
+    const lower = raw.toLowerCase().trim();
+    const parts = lower.split(/\s+/);
+    const verb = parts[0];
+    const rest = raw.slice(verb.length).trim();
+
+    // 1. Bare cardinal directions (n, s, e, w, ne, nw, se, sw, north, ...) or "go <dir>" / "move <dir>"
+    let dir = null;
+    if (CARDINAL_DIRS.has(lower)) {
+        dir = lower;
+    } else if ((verb === 'go' || verb === 'move') && rest) {
+        dir = rest.toLowerCase();
+    } else if (state.room && state.room.exits.includes(lower)) {
+        // Also supports named exits like "hallway"
+        dir = lower;
+    }
+    if (dir) {
+        const res = await api('/game/room/move', 'POST', { direction: dir });
+        if (!res.ok) return appendLog(res.data.message, 'log-err');
+        const msgClass = res.data.game_over === 'defeat'
+            ? 'log-err'
+            : (res.data.game_over === 'victory' ? 'log-room' : 'log-ok');
+        appendLog(res.data.message, msgClass);
+        await refreshAll();
+        printRoomToLog(state.room);
+        return;
+    }
+
+    // 2. Look
+    if (lower === 'look' || lower === 'l') {
+        await refreshAll();
+        printRoomToLog(state.room);
+        return;
+    }
+
+    // 2b. Examine / Exa / Look <target> (corpses and items)
+    if (verb === 'exa' || verb === 'examine' || (verb === 'look' && rest)) {
+        const target = rest.replace(/^(at|in)\s+/i, '').trim();
+        if (!target) {
+            return appendLog('Examine what? Try: exa corpse or exa <item name>', 'log-err');
+        }
+        if (target.toLowerCase().includes('corpse')) {
+            const res = await api('/game/combat/examine_corpse', 'POST', { target });
+            appendLog(res.data.message, res.ok ? 'log-ok' : 'log-err');
+        } else {
+            const res = await api('/game/item/examine', 'POST', { target });
+            appendLog(res.data.message, res.ok ? 'log-ok' : 'log-err');
+        }
+        return;
+    }
+
+    // 3. Inventory
+    if (lower === 'inventory' || lower === 'inv' || lower === 'i') {
+        await refreshAll();
+        const allItems = [...state.equipped.map(i => `${i.name} (equipped)`), ...state.carried.map(i => i.name)];
+        appendLog(allItems.length ? `Inventory: ${allItems.join(', ')}` : 'Your inventory is empty.');
+        return;
+    }
+
+    // 4. Stats
+    if (lower === 'stats') {
+        await refreshAll();
+        const s = state.stats;
+        appendLog(`Level ${s.level} | HP ${s.hp}/${s.max_hp} | MP ${s.mp}/${s.max_mp} | XP ${s.experience} | Unspent Points: ${s.stat_points}`);
+        return;
+    }
+
+    // 5. Get / Take / Loot (supports floor pickup AND corpse looting)
+    if (verb === 'get' || verb === 'take' || verb === 'loot') {
+        if (!rest && verb !== 'loot') {
+            return appendLog("Get what? Try 'get <item>' or 'get all from corpse'.", 'log-err');
+        }
+        // Corpse looting: "loot", "loot all", "get all", "get all from corpse", "get <item> from corpse", "loot <item>"
+        const fromCorpseMatch = rest.match(/^(.*?)\s+from\s+corpse$/i);
+        if (verb === 'loot' || lower === 'get all' || lower === 'take all' || fromCorpseMatch) {
+            let itemName = '';
+            if (fromCorpseMatch) {
+                const target = fromCorpseMatch[1].trim();
+                itemName = target.toLowerCase() === 'all' ? '' : target;
+            } else if (rest && rest.toLowerCase() !== 'all') {
+                itemName = rest;
+            }
+            const res = await api('/game/combat/loot', 'POST', itemName ? { item_name: itemName } : {});
+            appendLog(res.data.message, res.ok ? 'log-ok' : 'log-err');
+            await refreshAll();
+            return;
+        }
+
+        // Floor pickup: "get <item name>"
+        const floorItem = findByName((state.room && state.room.items) || [], rest);
+        if (!floorItem) {
+            return appendLog(`You don't see '${rest}' on the floor here.`, 'log-err');
+        }
+        const res = await api('/game/item/pickup', 'POST', { item_instance_id: floorItem.id });
+        appendLog(res.data.message, res.ok ? 'log-ok' : 'log-err');
+        await refreshAll();
+        return;
+    }
+
+    // 6. Equip / Unequip
+    if (verb === 'equip' || verb === 'wear' || verb === 'wield') {
+        const item = findByName(state.carried, rest);
+        if (!item) return appendLog(`You aren't carrying '${rest}'.`, 'log-err');
+        const res = await api('/game/item/equip', 'POST', { item_instance_id: item.id });
+        appendLog(res.data.message, res.ok ? 'log-ok' : 'log-err');
+        await refreshAll();
+        return;
+    }
+    if (verb === 'unequip' || verb === 'remove') {
+        const item = findByName(state.equipped, rest);
+        if (!item) return appendLog(`You don't have '${rest}' equipped.`, 'log-err');
+        const res = await api('/game/item/unequip', 'POST', { item_instance_id: item.id });
+        appendLog(res.data.message, res.ok ? 'log-ok' : 'log-err');
+        await refreshAll();
+        return;
+    }
+
+    // 7. Use / Drink / Read (potions & spellbooks)
+    if (verb === 'use' || verb === 'drink' || verb === 'read') {
+        const item = findByName(state.carried, rest);
+        if (!item) return appendLog(`You don't have '${rest}' in your bag.`, 'log-err');
+        const res = await api('/game/item/use', 'POST', { item_instance_id: item.id });
+        appendLog(res.data.message, res.ok ? 'log-ok' : 'log-err');
+        await refreshAll();
+        return;
+    }
+
+    // 8. Attack
+    if (verb === 'attack' || verb === 'hit' || verb === 'fight') {
+        const mobs = (state.room && state.room.mobs) || [];
+        if (!mobs.length) return appendLog('There is nothing here to attack.', 'log-err');
+        const target = rest ? findByName(mobs, rest) : mobs[0];
+        if (!target) return appendLog(`There is no '${rest}' here.`, 'log-err');
+        const res = await api('/game/combat/attack', 'POST', { mob_instance_id: target.id });
+        if (!res.ok) return appendLog(res.data.message, 'log-err');
+        (res.data.combat_log || []).forEach(line => appendLog(line, res.data.status === 'victory' ? 'log-ok' : 'log-line'));
+        await refreshAll();
+        if (res.data.status === 'defeat' && res.data.new_room) {
+            printRoomToLog(res.data.new_room);
+        }
+        return;
+    }
+
+    // 9. Cast spell ("cast heal" or "cast blast" or "cast blast on mall cop")
+    if (verb === 'cast') {
+        if (!rest) return appendLog("Cast which spell?", 'log-err');
+        const onMatch = rest.match(/^(\S+)\s+(?:on|at)\s+(.+)$/i);
+        const spell = onMatch ? onMatch[1].toLowerCase() : parts[1];
+        const targetName = onMatch ? onMatch[2].trim() : parts.slice(2).join(' ');
+        const mobs = (state.room && state.room.mobs) || [];
+        const target = targetName ? findByName(mobs, targetName) : mobs[0];
+
+        const payload = { spell };
+        if (target) payload.mob_instance_id = target.id;
+        const res = await api('/game/combat/cast', 'POST', payload);
+        if (!res.ok) return appendLog(res.data.message, 'log-err');
+        (res.data.combat_log || []).forEach(line => appendLog(line, 'log-ok'));
+        await refreshAll();
+        if (res.data.status === 'defeat' && res.data.new_room) {
+            printRoomToLog(res.data.new_room);
+        }
+        return;
+    }
+
+    // 10. Spend stat points ("spend strength 2" or "spend constitution")
+    if (verb === 'spend') {
+        const stat = parts[1];
+        const amount = parseInt(parts[2] || '1', 10);
+        if (!stat) return appendLog("Usage: spend <strength|endurance|intelligence|constitution|luck> [amount]", 'log-err');
+        const res = await api('/game/stats/spend', 'POST', { stat, amount });
+        appendLog(res.data.message || `Increased ${stat}!`, res.ok ? 'log-ok' : 'log-err');
+        await refreshAll();
+        return;
+    }
+
+    // 11. Save & Logout
+    if (lower === 'save') {
+        const res = await api('/game/save', 'POST');
+        appendLog(res.data.message, res.ok ? 'log-ok' : 'log-err');
+        return;
+    }
+    if (lower === 'logout') {
+        const res = await api('/game/logout', 'POST');
+        appendLog(res.data.message, 'log-ok');
+        location.reload();
+        return;
+    }
+
+    // 12. Help
+    if (lower === 'help' || lower === '?') {
+        appendLog("Commands: n/s/e/w/ne/nw/se/sw (or full direction), look (l), exa/examine <corpse|item>, inventory (i), stats, get <item>, get all from corpse, get <item> from corpse, equip <item>, unequip <item>, use/read <item>, attack [mob], cast <spell> [on mob], spend <stat> [amount], save, logout");
+        return;
+    }
+
+    appendLog(`Unknown command: '${raw}'. Type 'help' for available commands.`, 'log-err');
+}
+</script>
+</body>
+</html>

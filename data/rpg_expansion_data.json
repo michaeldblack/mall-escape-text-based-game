@@ -46,6 +46,33 @@
       "heal_amount": 250
     },
     {
+      "name": "Blast Spellbook",
+      "description": "A singed paperback manual explaining how to channel raw arcane energy.",
+      "item_type": "spellbook",
+      "is_equippable": false,
+      "attack_bonus": 0,
+      "defense_bonus": 0,
+      "spell_name": "blast"
+    },
+    {
+      "name": "Spark Spellbook",
+      "description": "A static-charged pamphlet teaching how to jolt enemies with sparks.",
+      "item_type": "spellbook",
+      "is_equippable": false,
+      "attack_bonus": 0,
+      "defense_bonus": 0,
+      "spell_name": "spark"
+    },
+    {
+      "name": "Heal Spellbook",
+      "description": "A soothing green handbook explaining restorative magic.",
+      "item_type": "spellbook",
+      "is_equippable": false,
+      "attack_bonus": 0,
+      "defense_bonus": 0,
+      "spell_name": "heal"
+    },
+    {
       "name": "Security Cap",
       "description": "A navy blue cap with a silver mall security badge.",
       "item_type": "armor",
@@ -164,7 +191,7 @@
       "strength": 9,
       "endurance": 6,
       "intelligence": 8,
-      "constitution": 7,
+      "constitution": 1,
       "experience_reward": 60,
       "inventory": [
         { "name": "Hoodie of Stealth", "is_equipped": true },
@@ -202,7 +229,14 @@
   ],
     "spells": {
         "spark": {"spell_type": "damage", "mp_cost": 5,  "base_power": 8,  "level_required": 1},
-        "heal":  {"spell_type": "heal",   "mp_cost": 6,  "base_power": 12, "level_required": 2},
-        "blast": {"spell_type": "damage", "mp_cost": 12, "base_power": 20, "level_required": 4}
-    }
+        "heal":  {"spell_type": "heal",   "mp_cost": 5,  "base_power": 12, "level_required": 1},
+        "blast": {"spell_type": "damage", "mp_cost": 5, "base_power": 20, "level_required": 4}
+    },
+    "floor_items": [
+    { "name": "Spark Spellbook", "room": "Pretzel Stand" },
+    { "name": "Standard Potion", "room": "Pretzel Stand" },
+    { "name": "Heal Spellbook", "room": "Jade's Clips" },
+    { "name": "Blast Spellbook", "room": "Jade's Clips" },
+    { "name": "Superior Potion", "room": "Cool Kid Clothes" }
+  ]
 }

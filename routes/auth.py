@@ -131,10 +131,9 @@ def register():
 
     return jsonify(resp), 201
 
-
 @auth_bp.route('/game/confirm/<token>', methods=['GET'])
 def confirm_email(token):
-    """Validates the time-limited confirmation token and activates the user account."""
+    """Validates the time-limited confirmation token and activates matching user accounts."""
     wants_json = 'application/json' in (request.headers.get('Accept') or '')
     try:
         email = verify_confirmation_token(token)
@@ -149,22 +148,23 @@ def confirm_email(token):
             return jsonify({'status': 'error', 'message': msg}), 400
         return f"<h2>Invalid Link</h2><p>{msg}</p><p><a href='/'>Return to Mall Escape</a></p>", 400
 
-    user = User.query.filter_by(email=email).first()
-    if not user:
+    users = User.query.filter_by(email=email).all()
+    if not users:
         msg = 'No account matches this confirmation link.'
         if wants_json:
             return jsonify({'status': 'error', 'message': msg}), 404
         return f"<h2>Account Not Found</h2><p>{msg}</p>", 404
 
-    if not user.is_confirmed:
-        user.is_confirmed = True
-        db.session.commit()
+    for u in users:
+        if not u.is_confirmed:
+            u.is_confirmed = True
+    db.session.commit()
 
-    msg = f'Email confirmed for {user.username}! You can now log in.'
+    names = ', '.join(u.username for u in users)
+    msg = f'Email confirmed for {names}! You can now log in.'
     if wants_json:
         return jsonify({'status': 'success', 'message': msg}), 200
     return f"<h2>Email Confirmed!</h2><p>{msg}</p><p><a href='/'>Click here to log in to Mall Escape</a></p>", 200
-
 
 @auth_bp.route('/game/resend-confirmation', methods=['POST'])
 def resend_confirmation():

@@ -83,58 +83,91 @@ def unequip_item():
     session.modified = True
     return jsonify({'status': 'success', 'message': f"You unequipped the {item['name']}."})
 
+def _use_potion(item_id: str, item: dict):
+    """Applies a potion's heal amount from the item and queues deletion for next save."""
+    if 'apply_healing_potion' in globals() and callable(globals()['apply_healing_potion']):
+        healed = apply_healing_potion(item)
+    else:
+        heal_amt = int(item.get('heal_amount') or 0)
+        max_hp = int(session.get('max_hp') or 1)
+        current_hp = int(session.get('hp') or 0)
+        new_hp = min(max_hp, current_hp + heal_amt)
+        healed = max(0, new_hp - current_hp)
+        session['hp'] = new_hp
+
+    session['inventory'].pop(item_id, None)
+    session.setdefault('consumed_items', []).append(item_id)
+    session.modified = True
+
+    return jsonify({
+        'status': 'success',
+        'message': (
+            f"You consumed the {item.get('name', 'potion')} and restored {healed} HP! "
+            f"Current HP: {session.get('hp')}/{session.get('max_hp')}"
+        )
+    }), 200
+
+
+def _use_spellbook(item_id: str, item: dict):
+    """Teaches a spell from a spellbook if eligible and consumes the book in session."""
+    spell_name = (item.get('spell_name') or '').strip().lower()
+    if not spell_name:
+        return jsonify({'status': 'error', 'message': f"The {item.get('name', 'spellbook')} is blank."}), 400
+
+    spells_catalog = globals().get('SPELLS') or {}
+    spell = spells_catalog.get(spell_name)
+    if not spell:
+        return jsonify({'status': 'error', 'message': f"Unknown spell '{spell_name}'."}), 400
+
+    req_level = int(spell.get('level_required', 1) or 1)
+    if int(session.get('level', 1) or 1) < req_level:
+        return jsonify({
+            'status': 'error',
+            'message': f"You need to reach level {req_level} before you can understand the {item.get('name', 'spellbook')}."
+        }), 400
+
+    known = session.setdefault('known_spells', [])
+    known_lower = {str(s).strip().lower() for s in known}
+    if spell_name in known_lower:
+        return jsonify({'status': 'error', 'message': f"You already know {spell_name}."}), 400
+
+    known.append(spell_name)
+    session['known_spells'] = known
+    session['inventory'].pop(item_id, None)
+    session.setdefault('consumed_items', []).append(item_id)
+    session.modified = True
+
+    return jsonify({
+        'status': 'success',
+        'message': f"You studied the {item.get('name', 'spellbook')} and learned {spell_name}!"
+    }), 200
+
+
 @items_bp.route('/game/item/use', methods=['POST'])
 def use_consumable():
     """Uses a consumable item (potion or spellbook) from the session; marks it for deletion at the next save."""
     if 'player_id' not in session:
         return jsonify({'status': 'error', 'message': 'Not logged in'}), 401
 
-    item_id = str(request.get_json().get('item_instance_id'))
-    item = session['inventory'].get(item_id)
+    payload = request.get_json(silent=True) or {}
+    raw_item_id = payload.get('item_instance_id')
+    if raw_item_id is None or str(raw_item_id).strip() == '':
+        return jsonify({'status': 'error', 'message': 'Missing item_instance_id'}), 400
+
+    item_id = str(raw_item_id)
+    inventory = session.get('inventory') or {}
+    item = inventory.get(item_id)
 
     if not item:
         return jsonify({'status': 'error', 'message': 'Item is not in your inventory'}), 400
 
-    if item['item_type'] == 'potion':
-        healed = apply_healing_potion(item)
-        session['inventory'].pop(item_id)
-        session.setdefault('consumed_items', []).append(item_id)
-        session.modified = True
-        return jsonify({
-            'status': 'success',
-            'message': f"You consumed the {item['name']} and restored {healed} HP! Current HP: {session['hp']}/{session['max_hp']}"
-        })
+    item_type = (item.get('item_type') or '').strip().lower()
+    if item_type == 'potion':
+        return _use_potion(item_id, item)
+    if item_type == 'spellbook':
+        return _use_spellbook(item_id, item)
 
-    if item['item_type'] == 'spellbook':
-        spell_name = (item.get('spell_name') or '').strip().lower()
-        if not spell_name:
-            return jsonify({'status': 'error', 'message': f"The {item['name']} is blank."}), 400
-
-        spell = SPELLS.get(spell_name)
-        if not spell:
-            return jsonify({'status': 'error', 'message': f"Unknown spell '{spell_name}'."}), 400
-
-        req_level = spell.get('level_required', 1)
-        if session.get('level', 1) < req_level:
-            return jsonify({
-                'status': 'error',
-                'message': f"You need to reach level {req_level} before you can understand the {item['name']}."
-            }), 400
-
-        known = session.setdefault('known_spells', [])
-        if spell_name in [s.lower() for s in known]:
-            return jsonify({'status': 'error', 'message': f"You already know {spell_name}."}), 400
-
-        known.append(spell_name)
-        session['inventory'].pop(item_id)
-        session.setdefault('consumed_items', []).append(item_id)
-        session.modified = True
-        return jsonify({
-            'status': 'success',
-            'message': f"You studied the {item['name']} and learned {spell_name}!"
-        })
-
-    return jsonify({'status': 'error', 'message': f"You cannot use or consume a {item['name']}."}), 400
+    return jsonify({'status': 'error', 'message': f"You cannot use or consume a {item.get('name', 'that item')}."}), 400
 
 @items_bp.route('/game/inventory', methods=['GET'])
 def view_inventory():

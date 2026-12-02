@@ -81,7 +81,7 @@ def test_spend_stats():
     assert bad.status_code == 400, "❌ Spend test failed: allowed spending too many points"
     print("✅ Stat spend test passed")
 
-def test_cast():
+def test_cast_spell():
     client = setup_client()
     client.post('/game/login', json={'username': 'solo_hero', 'password': 'password123'})
     with client.session_transaction() as sess:
@@ -124,7 +124,16 @@ def test_cast():
     unlearned = client.post('/game/combat/cast', json={'spell': 'blast', 'mob_instance_id': mob_id})
     assert unlearned.status_code == 400, "❌ Cast test failed: cast unlearned spell should fail"
 
-    # 4. Reading the Blast Spellbook teaches 'blast' and consumes the book
+    # 4. Reading the Blast Spellbook while below level 4 is rejected and keeps the book
+    too_low = client.post('/game/item/use', json={'item_instance_id': '99999'})
+    print("Too low level for spellbook:", too_low.status_code, too_low.get_json())
+    assert too_low.status_code == 400, "❌ Cast test failed: reading spellbook below required level should fail"
+    with client.session_transaction() as sess:
+        assert 'blast' not in sess.get('known_spells', []), "❌ Cast test failed: blast learned despite low level"
+        assert '99999' in sess['inventory'], "❌ Cast test failed: spellbook was consumed on failed read"
+        sess['level'] = 4
+
+    # 5. Reading the Blast Spellbook at level 4 teaches 'blast' and consumes the book
     learn = client.post('/game/item/use', json={'item_instance_id': '99999'})
     print("Learn spell:", learn.status_code, learn.get_json())
     assert learn.status_code == 200, f"❌ Cast test failed: failed to read spellbook ({learn.status_code})"
@@ -132,7 +141,7 @@ def test_cast():
         assert 'blast' in sess['known_spells'], "❌ Cast test failed: blast not added to known_spells"
         assert '99999' not in sess['inventory'], "❌ Cast test failed: spellbook was not consumed"
 
-    # 5. Casting 'blast' now succeeds
+    # 6. Casting 'blast' now succeeds
     blast = client.post('/game/combat/cast', json={'spell': 'blast', 'mob_instance_id': mob_id})
     print("Cast blast:", blast.status_code, blast.get_json())
     assert blast.status_code == 200, f"❌ Cast test failed: blast failed after learning ({blast.status_code})"
@@ -235,7 +244,7 @@ if __name__ == '__main__':
     test_save()
     test_level_up()
     test_spend_stats()
-    test_cast()
+    test_cast_spell()
     test_bad_input()
     test_pickup()
     test_potions_and_spellbooks()

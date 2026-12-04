@@ -77,12 +77,12 @@ def csrf_token_endpoint():
 
 @app.before_request
 def verify_csrf():
-    """Enforces X-CSRF-Token on all state-changing requests from browsers."""
+    """Enforces CSRF token on all state-changing requests from browsers."""
     if app.config.get('TESTING') and not app.config.get('ENFORCE_CSRF_IN_TESTS'):
         return
     if request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
         expected = session.get('csrf_token')
-        provided = request.headers.get('X-CSRF-Token')
+        provided = request.headers.get('X-CSRF-Token') or request.form.get('csrf_token')
         if not expected or not provided or not secrets.compare_digest(expected, provided):
             return jsonify({'status': 'error', 'message': 'Invalid or missing CSRF token.'}), 403
 

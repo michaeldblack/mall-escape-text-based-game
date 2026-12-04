@@ -1,6 +1,9 @@
 import os
+import secrets
+from markupsafe import escape
 import smtplib
 from email.message import EmailMessage
+from hashlib import sha256
 from flask import Blueprint, request, jsonify, session, current_app, url_for
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -15,9 +18,16 @@ auth_bp = Blueprint('auth', __name__)
 CONFIRM_SALT = 'email-confirm-salt'
 CONFIRM_MAX_AGE_SECONDS = 3600  # 1 hour expiration
 
+RESET_SALT = 'password-reset-salt'
+RESET_MAX_AGE_SECONDS = 1800  # 30 minutes expiration
+
 
 def _get_serializer():
     return URLSafeTimedSerializer(current_app.config['SECRET_KEY'])
+
+
+def _pw_fingerprint(password_hash):
+    return sha256(password_hash.encode('utf-8')).hexdigest()[:16]
 
 
 def generate_confirmation_token(email):
@@ -28,31 +38,49 @@ def verify_confirmation_token(token, max_age=CONFIRM_MAX_AGE_SECONDS):
     return _get_serializer().loads(token, salt=CONFIRM_SALT, max_age=max_age)
 
 
-def send_confirmation_email(to_email, confirm_url):
-    """Sends confirmation link via SMTP if MAIL_SERVER is set; otherwise logs it for local dev."""
+def generate_reset_token(user):
+    payload = {'uid': user.id, 'pwf': _pw_fingerprint(user.password_hash)}
+    return _get_serializer().dumps(payload, salt=RESET_SALT)
+
+
+def verify_reset_token(token, max_age=RESET_MAX_AGE_SECONDS):
+    return _get_serializer().loads(token, salt=RESET_SALT, max_age=max_age)
+
+
+def send_email(to_email, subject, body):
+    """Sends an email via SMTP if MAIL_SERVER is set; otherwise logs it for local dev."""
     mail_server = os.environ.get('MAIL_SERVER')
     if not mail_server:
-        current_app.logger.info(f"[DEV EMAIL] Confirmation link for {to_email}: {confirm_url}")
+        current_app.logger.info(f"[DEV EMAIL] To: {to_email} | Subject: {subject}\n{body}")
         return False
 
     msg = EmailMessage()
-    msg['Subject'] = 'Confirm your Mall Escape account'
+    msg['Subject'] = subject
     msg['From'] = os.environ.get('MAIL_FROM', 'noreply@mall-escape.local')
     msg['To'] = to_email
-    msg.set_content(
+    msg.set_content(body)
+
+    try:
+        port = int(os.environ.get('MAIL_PORT', 587))
+        with smtplib.SMTP(mail_server, port) as smtp:
+            smtp.starttls()
+            mail_user = os.environ.get('MAIL_USERNAME')
+            mail_pass = os.environ.get('MAIL_PASSWORD')
+            if mail_user and mail_pass:
+                smtp.login(mail_user, mail_pass)
+            smtp.send_message(msg)
+        return True
+    except smtplib.SMTPException as exc:
+        current_app.logger.error(f"SMTP error sending to {to_email}: {exc}")
+        return False
+
+def send_confirmation_email(to_email, confirm_url):
+    return send_email(
+        to_email,
+        'Confirm your Mall Escape account',
         f"Welcome to Mall Escape!\n\n"
         f"Please confirm your email address within 1 hour by opening this link:\n{confirm_url}\n"
     )
-
-    port = int(os.environ.get('MAIL_PORT', 587))
-    with smtplib.SMTP(mail_server, port) as smtp:
-        smtp.starttls()
-        mail_user = os.environ.get('MAIL_USERNAME')
-        mail_pass = os.environ.get('MAIL_PASSWORD')
-        if mail_user and mail_pass:
-            smtp.login(mail_user, mail_pass)
-        smtp.send_message(msg)
-    return True
 
 
 @auth_bp.route('/game/save', methods=['POST'])
@@ -62,6 +90,7 @@ def save_game():
     if save_session_to_db():
         return jsonify({'status': 'success', 'message': 'Your game has been saved.'})
     return jsonify({'status': 'error', 'message': 'Save failed.'}), 500
+
 
 @auth_bp.route('/game/register', methods=['POST'])
 def register():
@@ -84,7 +113,6 @@ def register():
     if User.query.filter_by(username=username).first():
         return jsonify({'status': 'error', 'message': 'Username is already taken.'}), 409
 
-    # 1. Create secure user account (unconfirmed until email link is clicked)
     hashed_pw = generate_password_hash(password)
     new_user = User(
         username=username,
@@ -95,7 +123,6 @@ def register():
     db.session.add(new_user)
     db.session.commit()
 
-    # 2. Find starting room (Pretzel Stand) and create player character
     starting_room = Room.query.filter_by(name="Pretzel Stand").first()
     starting_room_id = starting_room.id if starting_room else None
 
@@ -107,13 +134,11 @@ def register():
     db.session.add(new_player)
     db.session.commit()
 
-    # 3. If single-player mode was chosen, initialize their private instanced world
     if is_single_player:
         from seed import initialize_single_player_world
         room_map = {room.name: room for room in Room.query.all()}
         initialize_single_player_world(new_player, room_map)
 
-    # 4. Generate time-limited confirmation token & link
     token = generate_confirmation_token(email)
     confirm_url = url_for('auth.confirm_email', token=token, _external=True)
     emailed = send_confirmation_email(email, confirm_url)
@@ -126,10 +151,10 @@ def register():
         'is_single_player': new_player.is_single_player,
     }
     if not emailed:
-        # Expose link in dev mode (when MAIL_SERVER is unset) so local testing works without SMTP
         resp['confirm_url'] = confirm_url
 
     return jsonify(resp), 201
+
 
 @auth_bp.route('/game/confirm/<token>', methods=['GET'])
 def confirm_email(token):
@@ -166,6 +191,7 @@ def confirm_email(token):
         return jsonify({'status': 'success', 'message': msg}), 200
     return f"<h2>Email Confirmed!</h2><p>{msg}</p><p><a href='/'>Click here to log in to Mall Escape</a></p>", 200
 
+
 @auth_bp.route('/game/resend-confirmation', methods=['POST'])
 def resend_confirmation():
     """Issues a fresh time-limited confirmation link for an unconfirmed account."""
@@ -189,6 +215,85 @@ def resend_confirmation():
     if not emailed:
         resp['confirm_url'] = confirm_url
     return jsonify(resp), 200
+
+
+@auth_bp.route('/game/forgot-password', methods=['POST'])
+def forgot_password():
+    """Sends a 30-minute password reset link for matching username or email without leaking account existence."""
+    data = request.get_json() or {}
+    identifier = (data.get('identifier') or data.get('username') or data.get('email') or '').strip()
+    if not identifier:
+        return jsonify({'status': 'error', 'message': 'Username or email is required.'}), 400
+
+    if '@' in identifier:
+        matched_users = User.query.filter_by(email=identifier.lower()).all()
+    else:
+        u = User.query.filter_by(username=identifier).first()
+        matched_users = [u] if u else []
+
+    for u in matched_users:
+        if not u.email:
+            continue
+        token = generate_reset_token(u)
+        reset_url = url_for('auth.reset_password', token=token, _external=True)
+        send_email(
+            u.email,
+            'Reset your Mall Escape password',
+            f"Account: {u.username}\n\n"
+            f"Reset your password within 30 minutes by opening this link:\n{reset_url}\n"
+        )
+
+    return jsonify({
+        'status': 'success',
+        'message': 'If an account matches that username or email, a password reset link has been sent.'
+    }), 200
+
+@auth_bp.route('/game/reset-password/<token>', methods=['GET', 'POST'])
+def reset_password(token):
+    """Displays a reset form on GET and updates the user's password hash on POST."""
+    try:
+        payload = verify_reset_token(token)
+    except SignatureExpired:
+        return "<h2>Reset Link Expired</h2><p>This reset link expired after 30 minutes. Request a new one.</p>", 400
+    except BadSignature:
+        return "<h2>Invalid Reset Link</h2><p>This password reset link is invalid.</p>", 400
+
+    user = db.session.get(User, payload.get('uid'))
+    if not user or _pw_fingerprint(user.password_hash) != payload.get('pwf'):
+        return "<h2>Reset Link Invalid or Already Used</h2><p>Please request a new password reset link.</p>", 400
+
+    if request.method == 'GET':
+        if 'csrf_token' not in session:
+            session['csrf_token'] = secrets.token_urlsafe(32)
+            session.modified = True
+        csrf_token = session['csrf_token']
+        return f"""
+        <h2>Reset Password for {escape(user.username)}</h2>
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{csrf_token}">
+            <label>New Password (8+ chars): <input type="password" name="password" required minlength="8"></label><br><br>
+            <label>Confirm Password: <input type="password" name="confirm_password" required minlength="8"></label><br><br>
+            <button type="submit">Update Password</button>
+        </form>
+        """, 200
+
+    password = (request.form.get('password') or '').strip()
+    confirm_password = (request.form.get('confirm_password') or '').strip()
+    submitted_csrf = request.form.get('csrf_token') or ''
+    expected_csrf = session.get('csrf_token') or ''
+
+    if not expected_csrf or not secrets.compare_digest(submitted_csrf, expected_csrf):
+        return "<p>Invalid or expired form token. Please reload the reset link.</p>", 400
+    if len(password) < 8:
+        return "<p>Password must be at least 8 characters long.</p><p><a href=''>Go back</a></p>", 400
+    if password != confirm_password:
+        return "<p>Passwords do not match.</p><p><a href=''>Go back</a></p>", 400
+
+    user.password_hash = generate_password_hash(password)
+    session.pop('csrf_token', None)
+    db.session.commit()
+    return "<h2>Password Updated</h2><p>Your password has been reset. You can now log in.</p><p><a href='/'>Return to Mall Escape</a></p>", 200
+
 
 @auth_bp.route('/game/login', methods=['POST'])
 def login():

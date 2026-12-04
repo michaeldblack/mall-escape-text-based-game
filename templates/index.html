@@ -175,6 +175,7 @@
         <button onclick="auth('register')">Register</button>
         <button id="resend-btn" type="button" onclick="resendConfirmation()" style="display:none;">Resend Link</button>
     </div>
+    <button id="forgot-btn" type="button" onclick="forgotPassword()">Forgot Password</button>
     <div id="auth-msg"></div>
 </div>
 
@@ -678,6 +679,23 @@ async function runCommand(raw) {
     }
 
     appendLog(`Unknown command: '${raw}'. Type 'help' for available commands.`, 'log-err');
+}
+
+async function forgotPassword() {
+    const usernameOrEmail = document.getElementById('username').value.trim()
+        || document.getElementById('email').value.trim();
+    const msgEl = document.getElementById('auth-msg');
+    msgEl.style.color = 'var(--danger)';
+    msgEl.innerHTML = '';
+
+    if (!usernameOrEmail) {
+        msgEl.textContent = 'Enter your username or email first, then click Forgot Password.';
+        return;
+    }
+
+    const { ok, data } = await api('/game/forgot-password', 'POST', { identifier: usernameOrEmail });
+    msgEl.style.color = ok ? 'var(--success)' : 'var(--danger)';
+    msgEl.textContent = data.message || (ok ? 'Reset request sent.' : 'Could not send reset request.');
 }
 </script>
 </body>

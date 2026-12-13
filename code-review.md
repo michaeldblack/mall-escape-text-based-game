@@ -1,15 +1,15 @@
 # Code Review — Mall Escape
 
-* [Back to ePortfolio Home](index.md)
+* [Back to ePortfolio Home](./)
 
 ## Code Review Video
 * **Code Review Video Links:**
-Software Design and Engineering Part 1: https://youtu.be/k6oKRrt4_EE
-Software Design and Engineering Part 2: https://youtu.be/dkn7LJj_I8Y
-Software Design and Engineering Part 3: https://youtu.be/psHWniA8o9E
-Algorithms and Data Structures Part 1: https://youtu.be/4AH63NyBfrM
-Algorithms and Data Structures Part 2: https://youtu.be/2-hkLp_EVMY
-Algorithms and Data Structures Part 3: https://youtu.be/-q8qopWlNok
+Software Design and Engineering Section A: https://youtu.be/k6oKRrt4_EE
+Software Design and Engineering Section B: https://youtu.be/dkn7LJj_I8Y
+Software Design and Engineering Section C: https://youtu.be/psHWniA8o9E
+Algorithms and Data Structures Section A: https://youtu.be/4AH63NyBfrM
+Algorithms and Data Structures Section B: https://youtu.be/2-hkLp_EVMY
+Algorithms and Data Structures Section C: https://youtu.be/-q8qopWlNok
 Databases: https://youtu.be/QSc6D0CT1jA
 
 ---

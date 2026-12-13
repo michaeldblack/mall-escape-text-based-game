@@ -1,6 +1,6 @@
 # Software Design and Engineering Narrative — Mall Escape
 
-* [Back to ePortfolio Home](index.md)
+* [Back to ePortfolio Home](../)
 * [Code Review](../code-review.md)
 * [Algorithms and Data Structures](dsa.md)
 * [Databases](databases.md)

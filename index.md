@@ -5,17 +5,6 @@ title: Michael Black - Computer Science ePortfolio
 
 # Michael Black - Computer Science ePortfolio
 
-- [Professional Self-Assessment](#professional-self-assessment)
-- [Portfolio Overview](#portfolio-overview)
-- [Code Review](code-review.md)
-- [Software Design and Engineering](narratives/sde.md)
-- [Algorithms and Data Structures](narratives/dsa.md)
-- [Databases](narratives/databases.md)
-
----
-
-# Michael Black - Computer Science ePortfolio
-
 * [Professional Self-Assessment](#professional-self-assessment)
 * [Portfolio Overview](#portfolio-overview)
 * [Code Review](code-review.md)

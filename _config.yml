@@ -1,3 +1,5 @@
 theme: jekyll-theme-cayman
 title: Michael Black — Computer Science ePortfolio
 description: CS 499 Computer Science Capstone ePortfolio — Mall Escape
+readme_index:
+  enabled: false

@@ -1,0 +1,51 @@
+---
+layout: default
+title: Michael Black — Computer Science ePortfolio
+---
+
+# Michael Black — Computer Science ePortfolio
+
+- [Professional Self-Assessment](#professional-self-assessment)
+- [Portfolio Overview](#portfolio-overview)
+- [Code Review](code-review.md)
+- [Software Design and Engineering](narratives/sde.md)
+- [Algorithms and Data Structures](narratives/dsa.md)
+- [Databases](narratives/databases.md)
+
+---
+
+# Michael Black — Computer Science ePortfolio
+
+* [Professional Self-Assessment](#professional-self-assessment)
+* [Portfolio Overview](#portfolio-overview)
+* [Code Review](code-review.md)
+* [Software Design and Engineering](narratives/sde.md)
+* [Algorithms and Data Structures](narratives/dsa.md)
+* [Databases](narratives/databases.md)
+
+---
+
+## Professional Self-Assessment
+
+Completing my computer science degree and building this ePortfolio has brought together practical software engineering habits, backend development, and cloud deployment into a clear view of how I want to grow in the field. Rather than treating coding as isolated exercises, I have focused on building working software from the ground up, checking my mental models along the way, and keeping code organized so it can be maintained and expanded. My goal is to position myself for software engineering and backend/full-stack roles where reliability, clear structure, and careful problem-solving matter.
+
+In team and collaborative environments, I value clear communication, self-documenting, readable code structure, and using version control and feedback loops to catch issues early. Across my coursework and technical projects, I have worked on sharing progress clearly, documenting setup and design choices, and incorporating instructor and peer feedback so others can understand and build upon my work without guesswork. Communicating with stakeholders—whether teammates, instructors, or end users—means matching the level of detail to the audience and explaining why a design choice makes sense rather than just showing the finished result.
+
+My approach to data structures and algorithms centers on picking structures that match how data is actually accessed and updated, while weighing trade-offs like memory use against speed or database load. Through my coursework and hands-on development on projects like Mall Escape, I have applied algorithmic thinking to game loops, state transitions, lookups by key or ID, and automated tests that verify expected behavior and edge cases.
+
+In software design and engineering and databases, I focus on separating responsibilities cleanly, keeping state predictable, and storing persistent data reliably. Across my studies and projects, I have worked with modular application layout, relational models, schema updates, data seeding, and environment-driven configuration, while learning how application code, sessions, and database storage work together in deployed environments.
+
+Security is part of every layer of an application rather than an afterthought. Through my coursework and hands-on builds, I have practiced thinking about how inputs, authentication flows, session state, configuration secrets, and network boundaries can be exposed or misused, and applying defensive checks and proper configuration to protect user data and system resources.
+
+---
+
+## Portfolio Overview
+
+* **Live Deployed Application:** [Play Mall Escape Live](http://18.224.108.0:8000/) *(hosted on AWS ECS Fargate + RDS PostgreSQL)*
+
+This ePortfolio centers on Mall Escape, a text-based adventure game I originally created in December 2024 for IT 140 where players explore mall rooms, gather items, and face a villain at the "Candy Stand." Over CS 499, I expanded that original terminal game into a full-stack Flask web application backed by SQLAlchemy and PostgreSQL on AWS RDS, containerized with Docker, and deployed on AWS ECS Fargate.
+
+* **[Code Review](code-review.md):** Walkthrough of the original artifact, code analysis, planned enhancements, and links to my code review videos.
+* **[Software Design and Engineering](narratives/sde.md):** Modular Flask Blueprints and controllers, browser interface, security hardening, and AWS container deployment.
+* **[Algorithms and Data Structures](narratives/dsa.md):** Dictionary-based lookups, server-side session state with batched saves, combat and leveling logic, and automated test coverage.
+* **[Databases](narratives/databases.md):** SQLAlchemy models, JSON data seeding, template-and-instance world scoping (`world_player_id`), and AWS RDS PostgreSQL persistence.

@@ -37,7 +37,7 @@ This ePortfolio centers on **Mall Escape**, a text-based adventure game I origin
 - **[Original Artifact (`mall-escape-original`)](https://github.com/michaeldblack/mall-escape-original):** Baseline IT 140 command-line Python prototype (`textbasedgame.py`, `mall.py`, `player.py`, `room.py`).
 - **[Enhancement 1 — Databases (`MallEscape-Databases-Enhancement`)](https://github.com/michaeldblack/MallEscape-Databases-Enhancement):** SQLAlchemy relational models, JSON data seeding, template-and-instance world scoping (`world_player_id`), and persistent state storage.
 - **[Enhancement 2 — Algorithms & Data Structures (`MallEscape-Algorithms-and-Data-Structure-Enhancement`)](https://github.com/michaeldblack/MallEscape-Algorithms-and-Data-Structure-Enhancement):** Dictionary-based lookups, server-side session state with batched saves, combat and leveling logic, and automated test coverage (`test_game.py`).
-- **[Enhancement 3 — Software Design & Engineering (`mall-escape-text-based-game`)](https://github.com/michaeldblack/mall-escape-text-based-game):** Final full-stack repository featuring modular Flask Blueprints, multi-character email-verified accounts, browser interface, Docker packaging, and AWS ECS/ECR deployment.
+- **[Enhancement 3 — Software Design & Engineering (`mall-escape-text-based-game`)](https://github.com/michaeldblack/mall-escape-text-based-game) *(Current Repository)*:** Final full-stack repository featuring modular Flask Blueprints, multi-character email-verified accounts, browser interface, Docker packaging, and AWS ECS/ECR deployment.
 
 ### Code Review & Milestone Narratives
 - **[Code Review](code-review.md):** Walkthrough of the original artifact, code analysis, planned enhancements, and links to my code review videos.

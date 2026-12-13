@@ -1,5 +1,12 @@
 theme: jekyll-theme-cayman
-title: Michael Black — Computer Science ePortfolio
-description: CS 499 Computer Science Capstone ePortfolio — Mall Escape
+title: Michael Black - Computer Science ePortfolio
+description: CS 499 Computer Science Capstone ePortfolio - Mall Escape
 readme_index:
   enabled: false
+exclude:
+  - templates/
+  - controllers/
+  - models/
+  - routes/
+  - data/
+  - __pycache__/

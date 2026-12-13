@@ -1,9 +1,9 @@
 ---
 layout: default
-title: Michael Black — Computer Science ePortfolio
+title: Michael Black - Computer Science ePortfolio
 ---
 
-# Michael Black — Computer Science ePortfolio
+# Michael Black - Computer Science ePortfolio
 
 - [Professional Self-Assessment](#professional-self-assessment)
 - [Portfolio Overview](#portfolio-overview)
@@ -14,7 +14,7 @@ title: Michael Black — Computer Science ePortfolio
 
 ---
 
-# Michael Black — Computer Science ePortfolio
+# Michael Black - Computer Science ePortfolio
 
 * [Professional Self-Assessment](#professional-self-assessment)
 * [Portfolio Overview](#portfolio-overview)
@@ -29,7 +29,7 @@ title: Michael Black — Computer Science ePortfolio
 
 Completing my computer science degree and building this ePortfolio has brought together practical software engineering habits, backend development, and cloud deployment into a clear view of how I want to grow in the field. Rather than treating coding as isolated exercises, I have focused on building working software from the ground up, checking my mental models along the way, and keeping code organized so it can be maintained and expanded. My goal is to position myself for software engineering and backend/full-stack roles where reliability, clear structure, and careful problem-solving matter.
 
-In team and collaborative environments, I value clear communication, self-documenting, readable code structure, and using version control and feedback loops to catch issues early. Across my coursework and technical projects, I have worked on sharing progress clearly, documenting setup and design choices, and incorporating instructor and peer feedback so others can understand and build upon my work without guesswork. Communicating with stakeholders—whether teammates, instructors, or end users—means matching the level of detail to the audience and explaining why a design choice makes sense rather than just showing the finished result.
+In team and collaborative environments, I value clear communication, self-documenting, readable code structure, and using version control and feedback loops to catch issues early. Across my coursework and technical projects, I have worked on sharing progress clearly, documenting setup and design choices, and incorporating instructor and peer feedback so others can understand and build upon my work without guesswork. Communicating with stakeholders-whether teammates, instructors, or end users-means matching the level of detail to the audience and explaining why a design choice makes sense rather than just showing the finished result.
 
 My approach to data structures and algorithms centers on picking structures that match how data is actually accessed and updated, while weighing trade-offs like memory use against speed or database load. Through my coursework and hands-on development on projects like Mall Escape, I have applied algorithmic thinking to game loops, state transitions, lookups by key or ID, and automated tests that verify expected behavior and edge cases.
 

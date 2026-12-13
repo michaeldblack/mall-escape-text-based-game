@@ -1,3 +1,9 @@
+---
+title: Michael Black — Computer Science ePortfolio
+---
+
+# Michael Black — Computer Science ePortfolio
+
 # Michael Black — Computer Science ePortfolio
 
 * [Professional Self-Assessment](#professional-self-assessment)

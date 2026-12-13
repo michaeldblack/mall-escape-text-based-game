@@ -3,14 +3,19 @@
 * [Back to ePortfolio Home](./)
 
 ## Code Review Video
-* **Code Review Video Links:**
-Software Design and Engineering Section A: https://youtu.be/k6oKRrt4_EE
-Software Design and Engineering Section B: https://youtu.be/dkn7LJj_I8Y
-Software Design and Engineering Section C: https://youtu.be/psHWniA8o9E
-Algorithms and Data Structures Section A: https://youtu.be/4AH63NyBfrM
-Algorithms and Data Structures Section B: https://youtu.be/2-hkLp_EVMY
-Algorithms and Data Structures Section C: https://youtu.be/-q8qopWlNok
-Databases: https://youtu.be/QSc6D0CT1jA
+
+### Software Design and Engineering
+* [Software Design and Engineering Section A](https://youtu.be/k6oKRrt4_EE)
+* [Software Design and Engineering Section B](https://youtu.be/dkn7LJj_I8Y)
+* [Software Design and Engineering Section C](https://youtu.be/psHWniA8o9E)
+
+### Algorithms and Data Structures
+* [Algorithms and Data Structures Section A](https://youtu.be/4AH63NyBfrM)
+* [Algorithms and Data Structures Section B](https://youtu.be/2-hkLp_EVMY)
+* [Algorithms and Data Structures Section C](https://youtu.be/-q8qopWlNok)
+
+### Databases
+* [Databases Code Review](https://youtu.be/QSc6D0CT1jA)
 
 ---
 

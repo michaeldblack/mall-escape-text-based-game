@@ -30,11 +30,18 @@ Security is part of every layer of an application rather than an afterthought. T
 
 ## Portfolio Overview
 
-* **Live Deployed Application:** [Play Mall Escape Live](http://18.224.108.0:8000/) *(hosted on AWS ECS Fargate + RDS PostgreSQL)*
+- **Live Deployed Application:** [Play Mall Escape Live](http://18.224.108.0:8000/) *(hosted on AWS ECS Fargate + RDS PostgreSQL)*
 
-This ePortfolio centers on Mall Escape, a text-based adventure game I originally created in December 2024 for IT 140 where players explore mall rooms, gather items, and face a villain at the "Candy Stand." Over CS 499, I expanded that original terminal game into a full-stack Flask web application backed by SQLAlchemy and PostgreSQL on AWS RDS, containerized with Docker, and deployed on AWS ECS Fargate.
+This ePortfolio centers on **Mall Escape**, a text-based adventure game I originally created in December 2024 for IT 140 where players explore mall rooms, gather items, and face a villain at the "Candy Stand." Over CS 499, I expanded that original terminal game into a full-stack Flask web application backed by SQLAlchemy and PostgreSQL on AWS RDS, containerized with Docker, and deployed on AWS ECS Fargate. With instructor permission, I completed the enhancements in the following sequence: Databases first, followed by Algorithms and Data Structures, and concluding with Software Design and Engineering.
 
-* **[Code Review](code-review.md):** Walkthrough of the original artifact, code analysis, planned enhancements, and links to my code review videos.
-* **[Software Design and Engineering](narratives/sde.md):** Modular Flask Blueprints and controllers, browser interface, security hardening, and AWS container deployment.
-* **[Algorithms and Data Structures](narratives/dsa.md):** Dictionary-based lookups, server-side session state with batched saves, combat and leveling logic, and automated test coverage.
-* **[Databases](narratives/databases.md):** SQLAlchemy models, JSON data seeding, template-and-instance world scoping (`world_player_id`), and AWS RDS PostgreSQL persistence.
+### Artifact & Milestone Repositories
+- **[Original Artifact (`mall-escape-original`)](https://github.com/michaeldblack/mall-escape-original):** Baseline IT 140 command-line Python prototype (`textbasedgame.py`, `mall.py`, `player.py`, `room.py`).
+- **[Enhancement 1 — Databases (`MallEscape-Databases-Enhancement`)](https://github.com/michaeldblack/MallEscape-Databases-Enhancement):** SQLAlchemy relational models, JSON data seeding, template-and-instance world scoping (`world_player_id`), and persistent state storage.
+- **[Enhancement 2 — Algorithms & Data Structures (`MallEscape-Algorithms-and-Data-Structure-Enhancement`)](https://github.com/michaeldblack/MallEscape-Algorithms-and-Data-Structure-Enhancement):** Dictionary-based lookups, server-side session state with batched saves, combat and leveling logic, and automated test coverage (`test_game.py`).
+- **[Enhancement 3 — Software Design & Engineering (`mall-escape-text-based-game`)](https://github.com/michaeldblack/mall-escape-text-based-game):** Final full-stack repository featuring modular Flask Blueprints, multi-character email-verified accounts, browser interface, Docker packaging, and AWS ECS/ECR deployment.
+
+### Code Review & Milestone Narratives
+- **[Code Review](code-review.md):** Walkthrough of the original artifact, code analysis, planned enhancements, and links to my code review videos.
+- **[Software Design and Engineering](narratives/sde.md):** Modular Flask Blueprints and controllers, browser interface, security hardening, and AWS container deployment.
+- **[Algorithms and Data Structures](narratives/dsa.md):** Dictionary-based lookups, server-side session state with batched saves, combat and leveling logic, and automated test coverage.
+- **[Databases](narratives/databases.md):** SQLAlchemy models, JSON data seeding, template-and-instance world scoping (`world_player_id`), and AWS RDS PostgreSQL persistence.

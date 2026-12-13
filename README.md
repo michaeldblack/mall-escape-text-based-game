@@ -44,3 +44,8 @@ This ePortfolio centers on **Mall Escape**, a text-based adventure game I origin
 - **[Software Design and Engineering](narratives/sde.md):** Modular Flask Blueprints and controllers, browser interface, security hardening, and AWS container deployment.
 - **[Algorithms and Data Structures](narratives/dsa.md):** Dictionary-based lookups, server-side session state with batched saves, combat and leveling logic, and automated test coverage.
 - **[Databases](narratives/databases.md):** SQLAlchemy models, JSON data seeding, template-and-instance world scoping (`world_player_id`), and AWS RDS PostgreSQL persistence.
+
+### Submitted Word Documents (.docx)
+- [Software Design and Engineering Narrative (.docx)](narratives/Software-Design-and-Engineering-Narrative.docx)
+- [Algorithms and Data Structures Narrative (.docx)](narratives/Algorithms-and-Data-Structures-Narrative.docx)
+- [Databases Enhancement Narrative (.docx)](narratives/Databases-Enhancement-Narrative.docx)

@@ -1,5 +1,7 @@
 # Software Design and Engineering Narrative — Mall Escape
 
+- [Download Submitted Word Document (.docx)](Software-Design-and-Engineering-Narrative.docx)
+
 * [Back to ePortfolio Home](../)
 * [Code Review](../code-review.md)
 * [Algorithms and Data Structures](dsa.md)

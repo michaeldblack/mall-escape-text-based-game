@@ -1,5 +1,7 @@
 # Algorithms and Data Structures Narrative — Mall Escape
 
+- [Download Submitted Word Document (.docx)](Algorithms-and-Data-Structures-Narrative.docx)
+
 * [Back to ePortfolio Home](../)
 * [Code Review](../code-review.md)
 * [Software Design and Engineering](sde.md)

@@ -4,8 +4,6 @@ title: Michael Black — Computer Science ePortfolio
 
 # Michael Black — Computer Science ePortfolio
 
-# Michael Black — Computer Science ePortfolio
-
 * [Professional Self-Assessment](#professional-self-assessment)
 * [Portfolio Overview](#portfolio-overview)
 * [Code Review](code-review.md)
@@ -30,6 +28,8 @@ Security is part of every layer of an application rather than an afterthought. T
 ---
 
 ## Portfolio Overview
+
+* **Live Deployed Application:** [Play Mall Escape Live](http://18.224.108.0:8000/) *(hosted on AWS ECS Fargate + RDS PostgreSQL)*
 
 This ePortfolio centers on Mall Escape, a text-based adventure game I originally created in December 2024 for IT 140 where players explore mall rooms, gather items, and face a villain at the "Candy Stand". Over CS 499, I expanded that original terminal game into a full-stack Flask web application backed by SQLAlchemy and PostgreSQL on AWS RDS, containerized with Docker, and deployed on AWS ECS Fargate.
 

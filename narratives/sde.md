@@ -26,20 +26,18 @@ Key improvements in this enhancement include:
 To expose only the web application interface while keeping database traffic isolated, I configured separate security groups for the **ECS Fargate task/service** (`ecs-zxav6bc9`) and the **Amazon RDS PostgreSQL instance** (the VPC `default` security group). Specifically, the ECS task security group allows inbound Custom TCP traffic on port `8000` (IPv4 `0.0.0.0/0` and IPv6 `::/0`) for the Gunicorn web server, while the RDS security group was updated to restrict inbound PostgreSQL access to the ECS task security group ID (`sg-0a2df859144318a2b`), internal VPC group members, and a single administrative `/32` IP address rather than broad public CIDR ranges.
 
 ### Automated Test Verification (`test_game.py`)
-To verify that refactoring routes into modular Flask Blueprints (`auth`, `combat`, `items`, `movement`, and `player`) and updating authentication, spellbook progression, and single-player world isolation did not introduce regressions, I executed the automated test suite in `test_game.py` against a freshly seeded single-player character (`solo_hero2`). All **10 automated test scenarios** passed:
+To verify that refactoring routes into modular Flask Blueprints (`auth`, `combat`, `items`, `movement`, and `player`) and updating authentication, spellbook progression, and single-player world isolation did not introduce regressions, I executed `python test_game.py` against a freshly seeded single-player character (`solo_hero2`). All **10 automated test scenarios** passed:
 
-```text
-python test_game.py
-Login test passed
-Move test passed
-Attack test passed
-Save test passed
-Level-up test passed
-Stat spend test passed
-Cast & spellbook test passed
-Bad input test passed
-Pickup test passed
-Potions & spellbooks test passed
+- **`test_login` — Passed:** Verifies user authentication, single-player mode detection, and isolated per-character world initialization (`world_player_id`).
+- **`test_move` — Passed:** Verifies directional navigation between rooms, exit validation, and updated room state payloads.
+- **`test_attack` — Passed:** Verifies turn-based combat damage calculation, enemy HP reduction, and combat state transitions.
+- **`test_save` — Passed:** Verifies transactional persistence of in-memory session changes back to the database.
+- **`test_level_up` — Passed:** Verifies experience accumulation, level threshold scaling, and stat point awards upon leveling up.
+- **`test_spend_stat_points` — Passed:** Verifies stat point allocation across character attributes and derived HP/MP recalculation.
+- **`test_cast_spell` — Passed:** Verifies spell execution (`heal`, `blast`), mana deduction, and minimum level enforcement on spellbooks (such as requiring level 4 before learning `blast`).
+- **`test_bad_inputs` — Passed:** Verifies defensive error handling, rejecting unauthenticated requests (`401`), missing combat targets (`400`), and invalid movement directions (`400`).
+- **`test_pickup` — Passed:** Verifies picking up floor items in the current room and transferring them into the player's inventory.
+- **`test_potions_and_spellbooks` — Passed:** Verifies consuming healing potions to restore HP and using spellbooks to learn new spells.
 
 ## Course Outcomes
 

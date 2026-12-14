@@ -20,8 +20,35 @@ Key improvements in this enhancement include:
 * **Container & Cloud Deployment:** Packaged the app with Docker and Gunicorn, pushed images to Amazon ECR, and ran the service on AWS ECS Fargate connected to PostgreSQL on AWS RDS (with the ECS task and database security groups configured for application traffic on port 8000 and database traffic on port 5432).
 * **Live Deployed Application:** [Play Mall Escape Live](http://18.224.108.0:8000/) *(hosted on AWS ECS Fargate + RDS PostgreSQL)*
 
+## Cloud Security Configuration, Verification, and Collaborative Workflow
+
+### AWS Security Group Configuration
+To expose only the web application interface while keeping database traffic isolated, I configured separate security groups for the **ECS Fargate task/service** (`ecs-zxav6bc9`) and the **Amazon RDS PostgreSQL instance** (the VPC `default` security group). Specifically, the ECS task security group allows inbound Custom TCP traffic on port `8000` (IPv4 `0.0.0.0/0` and IPv6 `::/0`) for the Gunicorn web server, while the RDS security group was updated to restrict inbound PostgreSQL access to the ECS task security group ID (`sg-0a2df859144318a2b`), internal VPC group members, and a single administrative `/32` IP address rather than broad public CIDR ranges.
+
+### Automated Test Verification (`test_game.py`)
+To verify that refactoring routes into modular Flask Blueprints (`auth`, `combat`, `items`, `movement`, and `player`) and updating authentication, spellbook progression, and single-player world isolation did not introduce regressions, I executed the automated test suite in `test_game.py` against a freshly seeded single-player character (`solo_hero2`). All **10 automated test scenarios** passed:
+
+```text
+python test_game.py
+Login test passed
+Move test passed
+Attack test passed
+Save test passed
+Level-up test passed
+Stat spend test passed
+Cast & spellbook test passed
+Bad input test passed
+Pickup test passed
+Potions & spellbooks test passed
+
 ## Course Outcomes
-Through my software design and engineering enhancement, I strengthened my work across **Course Outcome 1**, "Employ strategies for building collaborative environments that enable diverse audiences to support organizational decision making in the field of computer science," **Course Outcome 2**, "Design, develop, and deliver professional-quality oral, written, and visual communications that are coherent, technically sound, and appropriately adapted to specific audiences and contexts," **Course Outcome 4**, "Demonstrate an ability to use well-founded and innovative techniques, skills, and tools in computing practices for the purpose of implementing computer solutions that deliver value and accomplish industry-specific goals," and **Course Outcome 5**, "Develop a security mindset that anticipates adversarial exploits in software architecture and designs to expose potential vulnerabilities, mitigate design flaws, and ensure privacy and enhanced security of data and resources." Splitting the project into clear Blueprints, controllers, and documented setup steps supports collaboration and readability for other developers, while the web interface, container build, and AWS deployment put well-founded tools to work and address authentication, session, CSRF, and secret-management risks.
+
+Through my software design and engineering enhancement, I strengthened my work across the following course outcomes:
+
+- **Course Outcome 1 — Collaborative Environments & Decision Making:** *"Employ strategies for building collaborative environments that enable diverse audiences to support organizational decision making in the field of computer science."* Beyond publishing milestone repositories and a live GitHub Pages ePortfolio, my workflow relied on structured feedback loops and review-ready engineering practices. Milestone reviews from my instructor directly shaped subsequent sprints—driving the addition of CSRF protection, email confirmation and time-limited password reset tokens, explicit security group isolation between ECS tasks and RDS, and full test-result documentation. Splitting routes into dedicated Flask Blueprints (`auth`, `game`, `items`, `player`) and controllers alongside descriptive commit histories across four milestone repositories allows peer developers and reviewers to isolate changes, audit security controls, and collaborate on individual modules without guesswork.
+- **Course Outcome 2 — Professional-Quality Technical Communication:** *"Design, develop, and deliver professional-quality oral, written, and visual communications that are coherent, technically sound, and appropriately adapted to specific audiences and contexts."* Documenting setup procedures, deployment steps, architectural trade-offs, and milestone narratives—paired with code review walkthroughs and an accessible browser interface—presents technical decisions clearly for both engineering reviewers and end users.
+- **Course Outcome 4 — Computing Techniques, Skills, and Tools:** *"Demonstrate an ability to use well-founded and innovative techniques, skills, and tools in computing practices for the purpose of implementing computer solutions that deliver value and accomplish industry-specific goals."* Refactoring the application into modular Flask Blueprints, containerizing with Docker, deploying on Amazon ECS Fargate with Gunicorn and RDS PostgreSQL, and verifying behavior with automated `unittest` coverage applies industry-standard full-stack and cloud practices.
+- **Course Outcome 5 — Security Mindset & Data Protection:** *"Develop a security mindset that anticipates adversarial exploits in software architecture and designs to expose potential vulnerabilities, mitigate design flaws, and ensure privacy and enhanced security of data and resources."* Implementing Werkzeug password hashing, email verification, time-limited password reset tokens, CSRF validation, hardened session cookies, security headers, environment-based secrets management, and scoped AWS security groups mitigates common web and infrastructure attack surfaces.
 
 ## Reflection & Challenges
 Building and deploying the web version taught me how much cleaner a feature is when routing, game rules, and rendering are separated instead of tangled inside one loop. One of the main challenges was keeping existing routes and automated tests working while refactoring modules and adding features like spellbook learning and password reset flows, alongside getting container updates and security group rules lined up on AWS ECS Fargate and RDS. Testing changes incrementally and keeping secrets out of code and version control helped me catch issues early and ship a much more reliable application.

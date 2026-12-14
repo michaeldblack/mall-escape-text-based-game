@@ -8,14 +8,14 @@ def setup_client():
 
 def test_login():
     client = setup_client()
-    res = client.post('/game/login', json={'username': 'solo_hero', 'password': 'password123'})
+    res = client.post('/game/login', json={'username': 'solo_hero2', 'password': 'password123'})
     print("Login:", res.status_code, res.get_json())
     assert res.status_code == 200, f"❌ Login test failed: got {res.status_code}"
     print("✅ Login test passed")
 
 def test_move():
     client = setup_client()
-    client.post('/game/login', json={'username': 'solo_hero', 'password': 'password123'})
+    client.post('/game/login', json={'username': 'solo_hero2', 'password': 'password123'})
     with client.session_transaction() as sess:
         room_id = sess['current_room_id']
     from app import ROOMS
@@ -27,7 +27,7 @@ def test_move():
 
 def test_attack():
     client = setup_client()
-    client.post('/game/login', json={'username': 'solo_hero', 'password': 'password123'})
+    client.post('/game/login', json={'username': 'solo_hero2', 'password': 'password123'})
     with client.session_transaction() as sess:
         room_key, room_mobs = next((r, m) for r, m in sess['mobs'].items() if m)
         mob_id = next(iter(room_mobs))
@@ -41,7 +41,7 @@ def test_attack():
 def test_save():
     from models import Player
     client = setup_client()
-    client.post('/game/login', json={'username': 'solo_hero', 'password': 'password123'})
+    client.post('/game/login', json={'username': 'solo_hero2', 'password': 'password123'})
     with client.session_transaction() as sess:
         sess['experience'] = 42
         player_id = sess['player_id']
@@ -67,7 +67,7 @@ def test_level_up():
 
 def test_spend_stats():
     client = setup_client()
-    client.post('/game/login', json={'username': 'solo_hero', 'password': 'password123'})
+    client.post('/game/login', json={'username': 'solo_hero2', 'password': 'password123'})
     with client.session_transaction() as sess:
         sess['stat_points'] = 3
         start_con = sess['constitution']
@@ -83,7 +83,7 @@ def test_spend_stats():
 
 def test_cast_spell():
     client = setup_client()
-    client.post('/game/login', json={'username': 'solo_hero', 'password': 'password123'})
+    client.post('/game/login', json={'username': 'solo_hero2', 'password': 'password123'})
     with client.session_transaction() as sess:
         sess['level'] = 2
         sess['hp'] = 1
@@ -154,7 +154,7 @@ def test_bad_input():
     print("Not logged in:", res.status_code, res.get_json())
     assert res.status_code == 401, f"❌ Bad input test failed: not-logged-in got {res.status_code}"
 
-    client.post('/game/login', json={'username': 'solo_hero', 'password': 'password123'})
+    client.post('/game/login', json={'username': 'solo_hero2', 'password': 'password123'})
     # Mob that isn't here
     res = client.post('/game/combat/attack', json={'mob_instance_id': 99999})
     print("Missing mob:", res.status_code, res.get_json())
@@ -169,7 +169,7 @@ def test_bad_input():
 def test_pickup():
     from models import db, Item
     client = setup_client()
-    client.post('/game/login', json={'username': 'solo_hero', 'password': 'password123'})
+    client.post('/game/login', json={'username': 'solo_hero2', 'password': 'password123'})
     with client.session_transaction() as sess:
         room_key, room_items = next((r, i) for r, i in sess['floor_items'].items() if i)
         item_id = next(iter(room_items))
@@ -193,7 +193,7 @@ def test_pickup():
 
 def test_potions_and_spellbooks():
     client = setup_client()
-    client.post('/game/login', json={'username': 'solo_hero', 'password': 'password123'})
+    client.post('/game/login', json={'username': 'solo_hero2', 'password': 'password123'})
 
     # Find the rooms holding the seeded Standard Potion and Spark Spellbook
     with client.session_transaction() as sess:
